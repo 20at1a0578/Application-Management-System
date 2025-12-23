@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application Management System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+}
+
+form, table {
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+button {
+    padding: 10px 15px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #222;
+    color: #fff;
+}
+
+.action-btn {
+    margin: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Application Management System</h2>
+
+<form id="appForm">
+<input type="hidden" id="index">
+
+<label>Name</label>
+<input type="text" id="name" required>
+
+<label>Father Name</label>
+<input type="text" id="fatherName" required>
+
+<label>Date of Birth</label>
+<input type="date" id="dob" required>
+
+<label>Documents</label>
+<input type="text" id="documents">
+
+<label>Qualification</label>
+<input type="text" id="qualification">
+
+<label>Circle Date</label>
+<input type="date" id="circledate" required>
+
+<label>Gender</label>
+<select id="gender" required>
+    <option value="">Select Gender</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+</select>
+
+<label>Email</label>
+<input type="email" id="email">
+
+<label>District</label>
+<input type="text" id="district">
+
+<label>Phone Number</label>
+<input type="text" id="phone">
+
+<label>Bridge Name</label>
+<input type="text" id="bridge">
+
+<label>Status</label>
+<select id="status" required>
+    <option value="">Select Status</option>
+    <option>Follow Up</option>
+    <option>Verification</option>
+    <option>Confirmation</option>
+    <option>Postponed</option>
+</select>
+
+<button type="submit">Save Application</button>
+</form>
+
+<table>
+<thead>
+<tr>
+    <th>Name</th>
+    <th>Father Name</th>
+    <th>DOB</th>
+    <th>Qualification</th>
+    <th>Circle Date</th>
+    <th>Gender</th>
+    <th>Email</th>
+    <th>District</th>
+    <th>Phone</th>
+    <th>Bridge</th>
+    <th>Status</th>
+    <th>Actions</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let applications = JSON.parse(localStorage.getItem("applications")) || [];
+
+function displayData() {
+    const tableBody = document.getElementById("tableBody");
+    tableBody.innerHTML = "";
+
+    applications.forEach((app, index) => {
+        tableBody.innerHTML += `
+        <tr>
+            <td>${app.name}</td>
+            <td>${app.fatherName}</td>
+            <td>${app.dob}</td>
+            <td>${app.qualification}</td>
+            <td>${app.circleDate}</td>
+            <td>${app.gender}</td>
+            <td>${app.email}</td>
+            <td>${app.district}</td>
+            <td>${app.phone}</td>
+            <td>${app.bridge}</td>
+            <td>${app.status}</td>
+            <td>
+                <button class="action-btn" onclick="editData(${index})">Edit</button>
+                <button class="action-btn" onclick="deleteData(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+document.getElementById("appForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: name.value,
+        fatherName: fatherName.value,
+        dob: dob.value,
+        documents: documents.value,
+        qualification: qualification.value,
+        circleDate: circledate.value,
+        gender: gender.value,
+        email: email.value,
+        district: district.value,
+        phone: phone.value,
+        bridge: bridge.value,
+        status: status.value
+    };
+
+    const index = document.getElementById("index").value;
+
+    if (index === "") {
+        applications.push(data);
+    } else {
+        applications[index] = data;
+        document.getElementById("index").value = "";
+    }
+
+    localStorage.setItem("applications", JSON.stringify(applications));
+    this.reset();
+    displayData();
+});
+
+function editData(index) {
+    const app = applications[index];
+    name.value = app.name;
+    fatherName.value = app.fatherName;
+    dob.value = app.dob;
+    documents.value = app.documents;
+    qualification.value = app.qualification;
+    circledate.value = app.circleDate;
+    gender.value = app.gender;
+    email.value = app.email;
+    district.value = app.district;
+    phone.value = app.phone;
+    bridge.value = app.bridge;
+    status.value = app.status;
+    document.getElementById("index").value = index;
+}
+
+function deleteData(index) {
+    if (confirm("Are you sure you want to delete this record?")) {
+        applications.splice(index, 1);
+        localStorage.setItem("applications", JSON.stringify(applications));
+        displayData();
+    }
+}
+
+displayData();
+</script>
+
+</body>
+</html>
